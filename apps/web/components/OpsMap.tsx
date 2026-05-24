@@ -2,7 +2,7 @@
 
 import { Navigation, ShieldAlert } from "lucide-react";
 
-export function OpsMap() {
+export function OpsMap({ activeRides = 243 }: { activeRides?: number }) {
   return (
     <section className="relative min-h-[430px] overflow-hidden rounded-lg border border-slate-200 bg-white shadow-panel">
       <div className="absolute inset-0 map-grid bg-[#eef7f4]" />
@@ -15,7 +15,7 @@ export function OpsMap() {
       </svg>
       <div className="absolute left-5 top-5 rounded-lg bg-white/95 p-4 shadow-sm">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Live Ops</p>
-        <p className="mt-1 text-lg font-semibold">243 rides moving</p>
+        <p className="mt-1 text-lg font-semibold">{activeRides} rides moving</p>
       </div>
       <div className="absolute bottom-5 right-5 flex gap-2">
         <button className="rounded-md bg-slate-950 p-3 text-white" aria-label="Navigate">
@@ -28,4 +28,3 @@ export function OpsMap() {
     </section>
   );
 }
-

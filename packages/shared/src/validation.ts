@@ -14,6 +14,10 @@ export const otpLoginSchema = z.object({
   role: z.enum(["USER", "DRIVER", "ADMIN"]).default("USER")
 });
 
+export const refreshTokenSchema = z.object({
+  refreshToken: z.string().min(20)
+});
+
 export const rideEstimateSchema = z.object({
   pickup: coordinatesSchema,
   destination: coordinatesSchema,
@@ -24,6 +28,19 @@ export const rideEstimateSchema = z.object({
 export const rideBookSchema = rideEstimateSchema.extend({
   paymentMode: z.enum(["CASH", "RAZORPAY", "WALLET"]).default("RAZORPAY"),
   womenOnly: z.boolean().default(false)
+});
+
+export const rideStatusSchema = z.object({
+  status: z.enum(["ACCEPTED", "DRIVER_ARRIVED", "IN_PROGRESS", "COMPLETED", "CANCELLED"])
+});
+
+export const rideCancelSchema = z.object({
+  reason: z.string().min(3).max(240)
+});
+
+export const paymentOrderSchema = z.object({
+  rideId: z.string().min(8),
+  idempotencyKey: z.string().min(8).max(120).optional()
 });
 
 export const paymentVerifySchema = z.object({
@@ -38,4 +55,3 @@ export const driverLocationSchema = z.object({
   heading: z.number().min(0).max(360).optional(),
   speed: z.number().min(0).optional()
 });
-

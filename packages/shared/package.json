@@ -2,11 +2,12 @@
   "name": "@movex/shared",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "type": "commonjs",
   "main": "src/index.ts",
   "scripts": {
     "build": "tsc --noEmit",
-    "lint": "tsc --noEmit",
+    "lint": "eslint . && tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "echo shared-ok"
   },
   "dependencies": {
@@ -16,4 +17,3 @@
     "typescript": "^5.7.3"
   }
 }
-

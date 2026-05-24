@@ -4,6 +4,7 @@
     "slug": "movex",
     "scheme": "movex",
     "version": "1.0.0",
+    "platforms": ["ios", "android"],
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -21,4 +22,3 @@
     "plugins": ["expo-location", "expo-notifications"]
   }
 }
-

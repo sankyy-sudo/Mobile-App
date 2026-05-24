@@ -15,7 +15,10 @@ export const raiseSos = asyncHandler(async (req, res) => {
     }
   });
   const admins = await prisma.user.findMany({ where: { role: "ADMIN", isActive: true } });
-  await Promise.all(admins.map((admin) => notifyUser(admin.id, "MoveX SOS alert", "Emergency assistance requested.", { alertId: alert.id })));
+  await Promise.all(
+    admins.map((admin: { id: string }) =>
+      notifyUser(admin.id, "MoveX SOS alert", "Emergency assistance requested.", { alertId: alert.id })
+    )
+  );
   res.status(201).json({ success: true, data: alert });
 });
-

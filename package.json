@@ -7,14 +7,25 @@
   "scripts": {
     "dev": "corepack pnpm --parallel --filter @movex/api --filter @movex/web dev",
     "build": "corepack pnpm -r build",
-    "lint": "corepack pnpm -r lint",
+    "lint": "eslint . && corepack pnpm -r typecheck",
+    "typecheck": "corepack pnpm -r typecheck",
+    "format": "prettier --write .",
     "test": "corepack pnpm -r test",
     "db:generate": "corepack pnpm --filter @movex/api prisma:generate",
     "db:migrate": "corepack pnpm --filter @movex/api prisma:migrate",
     "docker:up": "docker compose up -d"
   },
   "devDependencies": {
+    "@next/eslint-plugin-next": "^15.5.18",
     "@types/node": "^22.10.7",
-    "typescript": "^5.7.3"
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-native": "^5.0.0",
+    "globals": "^17.6.0",
+    "prettier": "^3.8.3",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.59.4"
   }
 }

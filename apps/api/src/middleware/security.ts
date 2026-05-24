@@ -11,13 +11,13 @@ export const helmetMiddleware = helmet({
 });
 
 export const corsMiddleware = cors({
-  origin: [env.WEB_URL, "http://localhost:19006", "exp://localhost:8081"],
+  origin: env.CORS_ORIGINS.split(",").map((origin) => origin.trim()),
   credentials: true
 });
 
 export const apiLimiter = rateLimit({
   windowMs: 60_000,
-  limit: 180,
+  limit: env.RATE_LIMIT_PER_MINUTE,
   standardHeaders: true,
   legacyHeaders: false
 });
@@ -27,4 +27,3 @@ export const compressionMiddleware = compression();
 export const requestLogger = morgan("combined", {
   stream: { write: (message) => logger.info(message.trim()) }
 });
-

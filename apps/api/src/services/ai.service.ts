@@ -15,7 +15,7 @@ export const estimateRouteAndFare = async (
   return { distanceKm: Number(distanceKm.toFixed(2)), durationMin, baseFare: baseByType, surgeMultiplier, totalFare };
 };
 
-export const rankDrivers = async <T extends { rating: number; currentLat: number | null; currentLng: number | null }>(
+export const rankDrivers = <T extends { rating: number; currentLat: number | null; currentLng: number | null }>(
   drivers: T[],
   pickup: Coordinates
 ) =>
@@ -48,4 +48,3 @@ const haversineKm = (lat1: number, lon1: number, lat2: number, lon2: number) => 
     Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
   return radius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
-

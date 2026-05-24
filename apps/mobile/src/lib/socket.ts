@@ -1,11 +1,16 @@
 import { io } from "socket.io-client";
+import { mobileEnv } from "./env";
 import { useAuthStore } from "../store/auth.store";
 
 export const createMoveXSocket = () => {
   const token = useAuthStore.getState().session?.accessToken;
-  return io(process.env.EXPO_PUBLIC_SOCKET_URL ?? "http://localhost:4000", {
+  return io(mobileEnv.socketUrl, {
     auth: { token },
-    transports: ["websocket"]
+    transports: ["websocket"],
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 600,
+    reconnectionDelayMax: 6000,
+    timeout: 12000
   });
 };
-

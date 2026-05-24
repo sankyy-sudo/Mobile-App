@@ -1,4 +1,4 @@
-import { Role } from "@prisma/client";
+import type { Role } from "@movex/shared";
 import { firebaseAdmin } from "../config/firebase";
 import { prisma } from "../config/prisma";
 import { signTokens } from "./token.service";
@@ -25,4 +25,3 @@ export const verifyFirebaseOtpAndLogin = async (firebaseIdToken: string, role: R
     user: { id: user.id, phone: user.phone, name: user.name, role: user.role }
   };
 };
-

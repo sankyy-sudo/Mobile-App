@@ -3,11 +3,11 @@ import { authenticate, authorize } from "../middleware/auth";
 import { upload } from "../middleware/upload";
 import { dashboard, verifyDriver } from "../controllers/admin.controller";
 import { analyticsSummary } from "../controllers/analytics.controller";
-import { loginWithFirebaseOtp, me } from "../controllers/auth.controller";
+import { loginWithFirebaseOtp, me, refresh } from "../controllers/auth.controller";
 import { earnings, setAvailability, updateLocation } from "../controllers/driver.controller";
 import { inbox, markRead, sendAdminNotification } from "../controllers/notification.controller";
 import { createPaymentOrder, verifyPayment } from "../controllers/payment.controller";
-import { bookRide, estimateRide, rideHistory, updateRideStatus } from "../controllers/ride.controller";
+import { bookRide, cancelRide, estimateRide, rideHistory, updateRideStatus } from "../controllers/ride.controller";
 import { raiseSos } from "../controllers/safety.controller";
 import { listPlans, subscribe } from "../controllers/subscription.controller";
 import { uploadDriverDocument, uploadProfileImage } from "../controllers/upload.controller";
@@ -17,12 +17,14 @@ export const routes = Router();
 
 routes.get("/health", (_req, res) => res.json({ success: true, service: "MoveX API" }));
 routes.post("/auth/firebase-otp", loginWithFirebaseOtp);
+routes.post("/auth/refresh", refresh);
 routes.get("/auth/me", authenticate, me);
 
 routes.post("/rides/estimate", authenticate, estimateRide);
 routes.post("/rides", authenticate, authorize("USER", "ADMIN"), bookRide);
 routes.get("/rides/history", authenticate, rideHistory);
 routes.patch("/rides/:rideId/status", authenticate, authorize("DRIVER", "ADMIN"), updateRideStatus);
+routes.post("/rides/:rideId/cancel", authenticate, cancelRide);
 
 routes.patch("/drivers/availability", authenticate, authorize("DRIVER"), setAvailability);
 routes.post("/drivers/location", authenticate, authorize("DRIVER"), updateLocation);

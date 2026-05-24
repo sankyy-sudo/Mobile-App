@@ -1,5 +1,5 @@
-import { RideStatus } from "@prisma/client";
-import { rideBookSchema, rideEstimateSchema } from "@movex/shared";
+import { rideBookSchema, rideCancelSchema, rideEstimateSchema, rideStatusSchema } from "@movex/shared";
+import type { RideStatus } from "@movex/shared";
 import { prisma } from "../config/prisma";
 import { redis } from "../config/redis";
 import { estimateRouteAndFare, rankDrivers } from "../services/ai.service";
@@ -29,7 +29,7 @@ export const bookRide = asyncHandler(async (req, res) => {
     data: {
       riderId: req.user.id,
       driverId: bestDriver?.id,
-      status: bestDriver ? RideStatus.ACCEPTED : RideStatus.MATCHING,
+      status: bestDriver ? "ACCEPTED" : "MATCHING",
       vehicleType: payload.rideType,
       pickupLat: payload.pickup.lat,
       pickupLng: payload.pickup.lng,
@@ -52,9 +52,24 @@ export const bookRide = asyncHandler(async (req, res) => {
 });
 
 export const updateRideStatus = asyncHandler(async (req, res) => {
-  const { status } = req.body as { status: RideStatus };
+  const { status } = rideStatusSchema.parse(req.body) as { status: RideStatus };
   const ride = await prisma.ride.update({ where: { id: String(req.params.rideId) }, data: { status } });
   res.json({ success: true, data: ride });
+});
+
+export const cancelRide = asyncHandler(async (req, res) => {
+  if (!req.user) throw new ApiError(401, "Unauthenticated");
+  const { reason } = rideCancelSchema.parse(req.body);
+  const ride = await prisma.ride.findUniqueOrThrow({ where: { id: String(req.params.rideId) } });
+  if (ride.riderId !== req.user.id && req.user.role !== "ADMIN") throw new ApiError(403, "You cannot cancel this ride");
+  if (["COMPLETED", "CANCELLED"].includes(ride.status)) throw new ApiError(409, "Ride cannot be cancelled");
+
+  const cancelled = await prisma.ride.update({
+    where: { id: ride.id },
+    data: { status: "CANCELLED", cancellationReason: reason, cancelledAt: new Date() }
+  });
+  await redis.del(`ride:${ride.id}`);
+  res.json({ success: true, data: cancelled });
 });
 
 export const rideHistory = asyncHandler(async (req, res) => {
