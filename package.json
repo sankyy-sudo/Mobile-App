@@ -1,0 +1,20 @@
+{
+  "name": "movex-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "MoveX AI mobility platform monorepo",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "corepack pnpm --parallel --filter @movex/api --filter @movex/web dev",
+    "build": "corepack pnpm -r build",
+    "lint": "corepack pnpm -r lint",
+    "test": "corepack pnpm -r test",
+    "db:generate": "corepack pnpm --filter @movex/api prisma:generate",
+    "db:migrate": "corepack pnpm --filter @movex/api prisma:migrate",
+    "docker:up": "docker compose up -d"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.7",
+    "typescript": "^5.7.3"
+  }
+}

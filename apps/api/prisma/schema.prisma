@@ -1,0 +1,256 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  DRIVER
+  ADMIN
+}
+
+enum RideStatus {
+  REQUESTED
+  MATCHING
+  ACCEPTED
+  DRIVER_ARRIVED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  REFUNDED
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum VehicleType {
+  BIKE
+  AUTO
+  CAB
+  PREMIUM
+}
+
+enum WalletTxnType {
+  CREDIT
+  DEBIT
+  CASHBACK
+  REFUND
+  DRIVER_PAYOUT
+}
+
+model User {
+  id                String            @id @default(cuid())
+  firebaseUid       String            @unique
+  phone             String            @unique
+  name              String?
+  email             String?           @unique
+  role              Role              @default(USER)
+  avatarUrl         String?
+  fcmToken          String?
+  emergencyContacts Json              @default("[]")
+  isActive          Boolean           @default(true)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  driver            Driver?
+  rides             Ride[]            @relation("RiderRides")
+  payments          Payment[]
+  notifications     Notification[]
+  sosAlerts         SOSAlert[]
+  wallet            Wallet?
+  subscriptions     Subscription[]
+}
+
+model Driver {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  user               User               @relation(fields: [userId], references: [id])
+  status             VerificationStatus @default(PENDING)
+  isOnline           Boolean            @default(false)
+  rating             Float              @default(5)
+  totalRides         Int                @default(0)
+  currentLat         Float?
+  currentLng         Float?
+  lastSeenAt         DateTime?
+  vehicle            Vehicle?
+  documents          DriverDocument[]
+  rides              Ride[]             @relation("DriverRides")
+  wallet             Wallet?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+}
+
+model Vehicle {
+  id            String      @id @default(cuid())
+  driverId      String      @unique
+  driver        Driver      @relation(fields: [driverId], references: [id])
+  type          VehicleType
+  make          String
+  model         String
+  registration  String      @unique
+  color         String
+  capacity      Int         @default(4)
+  rcDocumentUrl String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model DriverDocument {
+  id        String             @id @default(cuid())
+  driverId  String
+  driver    Driver             @relation(fields: [driverId], references: [id])
+  type      String
+  url       String
+  status    VerificationStatus @default(PENDING)
+  notes     String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model Ride {
+  id                String          @id @default(cuid())
+  riderId           String
+  rider             User            @relation("RiderRides", fields: [riderId], references: [id])
+  driverId          String?
+  driver            Driver?         @relation("DriverRides", fields: [driverId], references: [id])
+  status            RideStatus      @default(REQUESTED)
+  vehicleType       VehicleType
+  pickupLat         Float
+  pickupLng         Float
+  pickupAddress     String
+  destinationLat    Float
+  destinationLng    Float
+  destinationAddress String
+  scheduledAt       DateTime?
+  startedAt         DateTime?
+  completedAt       DateTime?
+  cancelledAt       DateTime?
+  cancellationReason String?
+  distanceKm        Float
+  durationMin       Int
+  fare              Decimal         @db.Decimal(10, 2)
+  surgeMultiplier   Float           @default(1)
+  womenOnly         Boolean         @default(false)
+  safetyScore       Float           @default(1)
+  tracking          RideTracking[]
+  payments          Payment[]
+  sosAlerts         SOSAlert[]
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  @@index([status, createdAt])
+  @@index([driverId, status])
+}
+
+model RideTracking {
+  id        String   @id @default(cuid())
+  rideId    String
+  ride      Ride     @relation(fields: [rideId], references: [id])
+  lat       Float
+  lng       Float
+  heading   Float?
+  speed     Float?
+  event     String
+  createdAt DateTime @default(now())
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  rideId            String?
+  ride              Ride?         @relation(fields: [rideId], references: [id])
+  userId            String
+  user              User          @relation(fields: [userId], references: [id])
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("INR")
+  status            PaymentStatus @default(PENDING)
+  provider          String        @default("RAZORPAY")
+  razorpayOrderId   String?       @unique
+  razorpayPaymentId String?       @unique
+  metadata          Json          @default("{}")
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model Wallet {
+  id           String              @id @default(cuid())
+  userId       String?             @unique
+  user         User?               @relation(fields: [userId], references: [id])
+  driverId     String?             @unique
+  driver       Driver?             @relation(fields: [driverId], references: [id])
+  balance      Decimal             @default(0) @db.Decimal(10, 2)
+  transactions WalletTransaction[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+}
+
+model WalletTransaction {
+  id          String        @id @default(cuid())
+  walletId    String
+  wallet      Wallet        @relation(fields: [walletId], references: [id])
+  type        WalletTxnType
+  amount      Decimal       @db.Decimal(10, 2)
+  description String
+  metadata    Json          @default("{}")
+  createdAt   DateTime      @default(now())
+}
+
+model Subscription {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  plan        String
+  status      String   @default("ACTIVE")
+  discountPct Int      @default(0)
+  startsAt    DateTime @default(now())
+  endsAt      DateTime
+  metadata    Json     @default("{}")
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  body      String
+  type      String
+  data      Json     @default("{}")
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+}
+
+model SOSAlert {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  rideId    String?
+  ride      Ride?    @relation(fields: [rideId], references: [id])
+  lat       Float
+  lng       Float
+  status    String   @default("OPEN")
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  type      String
+  city      String?
+  payload   Json
+  createdAt DateTime @default(now())
+  @@index([type, createdAt])
+}
+

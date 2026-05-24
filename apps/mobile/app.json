@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "MoveX",
+    "slug": "movex",
+    "scheme": "movex",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.movex.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "MoveX uses your location to book and track rides.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "MoveX uses background location for active driver trips."
+      }
+    },
+    "android": {
+      "package": "com.movex.app",
+      "permissions": ["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "POST_NOTIFICATIONS"]
+    },
+    "plugins": ["expo-location", "expo-notifications"]
+  }
+}
+
